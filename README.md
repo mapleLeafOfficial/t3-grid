@@ -24,7 +24,7 @@ irm https://raw.githubusercontent.com/mapleLeafOfficial/t3-grid/main/install.ps1
 
 The installer verifies T3 Code's Windows signature, downloads the Fleet source to `$HOME\.t3\frontend-src\fleet`, runs the checks with T3 Code's bundled Electron runtime, and builds to `$HOME\.t3\frontends\t3-fleet`. If T3 Code is installed somewhere else, set `$env:T3_APP` to the full path of `T3 Code (Beta).exe` first. To use a different source folder or release, set `$env:FLEET_DIR` or `$env:FLEET_VERSION` before running the command.
 
-Save any drafts, then choose **View → Use Custom Frontend…** in T3 Code. Press **Ctrl+Shift+G**, select `$HOME\.t3\frontends\t3-fleet`, review the source, and choose **Trust and Use**. To rebuild after a T3 Code update, run `& "$HOME\.t3\frontend-src\fleet\rebuild.ps1"`. Windows does not install the background updater; run the installer again to update Fleet.
+Save any drafts, then choose **View → Use Custom Frontend…** in T3 Code. Press **Ctrl+Shift+G**, select `$HOME\.t3\frontends\t3-fleet`, review the source, and choose **Trust and Use**. If the menu shortcut does not work, run `& "$HOME\.t3\frontend-src\fleet\enable-fleet.ps1"` in PowerShell, then fully close and reopen T3 Code. Run the same script with `-RestoreBundled` to switch back. To rebuild after a T3 Code update, run `& "$HOME\.t3\frontend-src\fleet\rebuild.ps1"`. Windows does not install the background updater; run the installer again to update Fleet.
 
 To uninstall, first choose **View → Restore Bundled Frontend**, then run `& "$HOME\.t3\frontend-src\fleet\install.ps1" -Uninstall`.
 
