@@ -38,7 +38,13 @@ import {
   parseListening,
   devServer,
 } from "./resources.js";
-import { latest, newer, runUpdate } from "./update.js";
+import {
+  latest,
+  newer,
+  runUpdate,
+  install as installCommand,
+  windowsInstall,
+} from "./update.js";
 import { usagePanel, accounts, rings, setProviderIcons } from "./usage.js";
 import { screenPanel, screenSources } from "./screens.js";
 import { shellPanel, newShell, canShell } from "./shell.js";
@@ -2063,7 +2069,7 @@ export function install(api) {
   }
 
   // Updates: when a newer Fleet release is out, one click runs the install
-  // command on this Mac. T3 Code reloads Fleet when the new build lands.
+  // command on this machine. T3 Code reloads Fleet when the new build lands.
   let release = null,
     updating = null,
     updated = false;
@@ -2097,10 +2103,10 @@ export function install(api) {
         api.fleetVersion +
         " → " +
         release.tag +
-        ". Runs the install command on this Mac, then T3 Code reloads Fleet.";
+        ". Runs the install command on this machine, then T3 Code reloads Fleet.";
   }
-  // This Mac is the machine that shares its loopback with the app.
-  async function thisMac() {
+  // This machine shares its loopback with the app.
+  async function thisMachine() {
     const bridge = window.desktopBridge?.preview;
     for (const h of hostsNow)
       if (
@@ -2116,13 +2122,15 @@ export function install(api) {
       return;
     }
     if (updating || !release) return;
-    const env = await thisMac();
+    const env = await thisMachine();
     if (!env) {
       notify(
-        "Couldn’t reach this Mac through T3. To update, run the install command in Terminal.",
+        "Couldn’t reach this machine through T3. To update, run the install command in a terminal.",
       );
       return;
     }
+    const platform = api.store.get(api.config.configValueAtom(env))?.environment?.platform?.os;
+    const command = platform === "windows" ? windowsInstall(release.tag) : installCommand;
     updating = runUpdate(api, env, (p) => {
       if (!p.done) return drawUpdate(p);
       updating = null;
@@ -2131,7 +2139,7 @@ export function install(api) {
         notify("Fleet " + release.tag + " is installed. T3 Code reloads it.");
       } else notify("Couldn’t update Fleet. " + (p.error || ""));
       drawUpdate();
-    });
+    }, undefined, command);
     drawUpdate();
   }
   // Project explorer: every place a project lives (its checkout on each

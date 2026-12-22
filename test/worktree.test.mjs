@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, parse } from "node:path";
 import {
   quote,
   command,
@@ -55,13 +55,30 @@ test("merge messages", () => {
 
 // The real scripts against a real repository with a linked worktree.
 const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8" });
+function shellPath() {
+  if (process.platform !== "win32") return "/bin/sh";
+  let dir = execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim();
+  while (dir !== parse(dir).root) {
+    const candidate = join(dir, "bin", "sh.exe");
+    if (existsSync(candidate)) return candidate;
+    dir = dirname(dir);
+  }
+  throw Error("Git for Windows shell (bin/sh.exe) was not found");
+}
+const shell = shellPath();
 const run = (script, path) =>
-  parseAnswer(execFileSync("/bin/sh", ["-c", command(script, path)], { encoding: "utf8" }));
+  parseAnswer(execFileSync(shell, ["-c", command(script, path)], { encoding: "utf8" }));
 test("inspect and merge a worktree", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "fleet-wt-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const main = join(dir, "main's repo"),
     wt = join(dir, "work tree");
+  t.after(() => {
+    try { git(main, "worktree", "remove", "--force", wt); } catch {}
+    try { git(main, "worktree", "prune"); } catch {}
+    if (process.platform === "win32")
+      execFileSync("cmd.exe", ["/d", "/c", "rmdir", "/s", "/q", dir]);
+    else rmSync(dir, { recursive: true, force: true });
+  });
   execFileSync("git", ["init", "-q", "-b", "main", main]);
   const commit = (cwd, file, text) => {
     writeFileSync(join(cwd, file), text);

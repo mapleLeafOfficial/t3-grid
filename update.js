@@ -1,9 +1,11 @@
 // One-click updates: compare this build with the latest GitHub release and
 // run the documented install command on this Mac in a private T3 terminal.
 export const releases =
-  "https://api.github.com/repos/Lxvi101/t3-grid/releases/latest";
+  "https://api.github.com/repos/mapleLeafOfficial/t3-grid/releases/latest";
 export const install =
-  "curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh";
+  "curl -fsSL https://github.com/mapleLeafOfficial/t3-grid/releases/latest/download/install.sh | sh";
+export const windowsInstall = (tag) =>
+  `try { $env:FLEET_VERSION='${String(tag).replace(/[^\w.-]/g, "")}'; irm 'https://raw.githubusercontent.com/mapleLeafOfficial/t3-grid/main/install.ps1' | iex; $fleetCode=0 } catch { Write-Output ('FLEET_ERROR=' + $_.Exception.Message); $fleetCode=1 }; Write-Output ('FLEET_DONE=' + $fleetCode)`;
 const every = 6 * 3600 * 1000;
 const cacheKey = "fleet.update.v1";
 
@@ -58,6 +60,8 @@ export function progress(data) {
     if (s) step = s[1];
     const e = line.match(/^Error: (.+)$/);
     if (e) error = e[1];
+    const w = line.match(/^FLEET_ERROR=(.+)$/);
+    if (w) error = w[1];
     const d = line.match(/^FLEET_DONE=(\d+)$/);
     if (d) code = +d[1];
   }
@@ -65,7 +69,7 @@ export function progress(data) {
 }
 
 // Runs the installer on `env`. Calls `onChange` with progress until done.
-export function runUpdate(api, env, onChange, timeout = 10 * 60000) {
+export function runUpdate(api, env, onChange, timeout = 10 * 60000, command = install) {
   const { store, terminal, run } = api;
   const target = {
     threadId: crypto.randomUUID(),
@@ -114,7 +118,7 @@ export function runUpdate(api, env, onChange, timeout = 10 * 60000) {
       if (finished) return;
       const sent = await call("write", {
         expectedPid: pid,
-        data: " " + install + '; echo FLEET_""DONE=$?\r',
+        data: " " + command + '; echo FLEET_""DONE=$?\r',
       });
       if (sent._tag !== "Success") fail("Couldn’t start the installer");
     } catch {

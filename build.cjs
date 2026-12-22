@@ -3,29 +3,57 @@ const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 const os = require("node:os");
 
-const [archive, identity] = process.argv.slice(2);
-const [expectedVersion, expectedBuild] = identity.split("/");
+const [archive, suppliedIdentity] = process.argv.slice(2);
+if (!archive) throw Error("Usage: build.cjs <T3 app.asar> [version/build/file-identity]");
 const info = path.join(path.dirname(archive), "../Info.plist");
+const appPackage = JSON.parse(
+  fs.readFileSync(path.join(archive, "package.json")),
+);
+const version = appPackage.version;
+const archiveStat = fs.statSync(archive);
+const expectedBuild = process.platform === "win32"
+  ? appPackage.buildVersion || appPackage.build?.buildVersion || version
+  : suppliedIdentity?.split("/")[1];
+const expectedFileIdentity = process.platform === "win32"
+  ? `${archiveStat.size}:${archiveStat.mtimeMs}`
+  : suppliedIdentity?.split("/")[2];
 function checkSource() {
+  if (process.platform === "win32") {
+    const currentPackage = JSON.parse(
+      fs.readFileSync(path.join(archive, "package.json")),
+    );
+    const currentStat = fs.statSync(archive);
+    const currentBuild = currentPackage.buildVersion ||
+      currentPackage.build?.buildVersion || currentPackage.version;
+    if (
+      currentPackage.version !== version ||
+      currentBuild !== expectedBuild ||
+      `${currentStat.size}:${currentStat.mtimeMs}` !== expectedFileIdentity
+    ) {
+      throw Error(
+        "T3 Code changed during the build. Retry after installation finishes.",
+      );
+    }
+    return;
+  }
+
   const read = (tool, args) =>
     execFileSync(tool, args, { encoding: "utf8" }).trim();
   const field = (name) =>
     read("/usr/bin/plutil", ["-extract", name, "raw", "-o", "-", info]);
   if (
-    field("CFBundleShortVersionString") !== expectedVersion ||
+    field("CFBundleShortVersionString") !== version ||
     field("CFBundleVersion") !== expectedBuild ||
     read("/usr/bin/stat", ["-f", "%d:%i:%z:%m", archive]) !==
-      identity.split("/")[2]
+      expectedFileIdentity
   ) {
     throw Error(
       "T3 Code changed during the build. Retry after installation finishes.",
     );
   }
 }
-const version = JSON.parse(
-  fs.readFileSync(path.join(archive, "package.json")),
-).version;
-if (version !== expectedVersion)
+if (process.platform !== "win32" &&
+    (suppliedIdentity?.split("/")[0] !== version || !expectedBuild || !expectedFileIdentity))
   throw Error("Inconsistent T3 desktop and client versions");
 const client = path.join(archive, "apps/server/dist/client");
 const root = path.join(os.homedir(), ".t3", "frontends");

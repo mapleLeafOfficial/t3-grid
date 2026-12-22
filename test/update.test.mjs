@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newer, progress, latest, install } from "../update.js";
+import { newer, progress, latest, install, windowsInstall } from "../update.js";
 
 test("only a newer release counts", () => {
   assert.equal(newer("v1.2.0", "v1.1.0"), true);
@@ -22,6 +22,14 @@ test("installer progress, errors and the exit marker", () => {
   const failed = progress("\x1b[31mError:\x1b[0m The build failed (see above).\r\nFLEET_DONE=1\r\n");
   assert.equal(failed.ok, false);
   assert.equal(failed.error, "The build failed (see above).");
+});
+test("Windows updater uses the fork installer and reports failures", () => {
+  const command = windowsInstall("v1.2.3");
+  assert.match(command, /FLEET_VERSION='v1\.2\.3'/);
+  assert.match(command, /mapleLeafOfficial\/t3-grid\/main\/install\.ps1/);
+  assert.match(command, /FLEET_ERROR=/);
+  assert.match(command, /FLEET_DONE=/);
+  assert.doesNotMatch(windowsInstall("v1.2.3; Remove-Item *"), /;\s*Remove-Item/);
 });
 test("the latest release is cached between checks", async () => {
   const store = new Map();

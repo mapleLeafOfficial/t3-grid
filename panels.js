@@ -163,7 +163,7 @@ export function gitContent(n, result) {
 }
 
 // A dev server on another machine: T3's desktop app forwards its port to
-// this Mac, as it does when you open a localhost link from that machine.
+// this machine, as it does when you open a localhost link from that machine.
 export async function reach(url, env, bridge = globalThis.window?.desktopBridge?.preview) {
   if (!env || !bridge?.forwardPort) return { url };
   const u = new URL(url),
@@ -192,7 +192,7 @@ export async function reach(url, env, bridge = globalThis.window?.desktopBridge?
 }
 export function previewPanel(el, tile, save, where = {}) {
   const remote = !!where.env && !!globalThis.window?.desktopBridge?.preview?.forwardPort;
-  const place = where.host || "this Mac";
+  const place = where.host || "this machine";
   el.innerHTML =
     '<form><input aria-label="Preview URL" placeholder="localhost:5173" autocomplete="off" spellcheck="false"><button>Load</button></form><div class="suggest" role="list" aria-label="Suggested addresses" hidden></div><small></small>';
   const form = el.querySelector("form"),
@@ -202,7 +202,7 @@ export function previewPanel(el, tile, save, where = {}) {
     idle = () =>
       remote
         ? `Enter a localhost address on ${place}. T3 forwards it here.`
-        : "Enter a local address on this Mac.";
+        : "Enter a local address on this machine.";
   hint.textContent = idle();
   input.setAttribute(
     "aria-label",
@@ -239,7 +239,7 @@ export function previewPanel(el, tile, save, where = {}) {
     }
     if (mine !== run) return;
     hint.textContent = target.local
-      ? `${place} :${target.port} → this Mac :${target.local}`
+      ? `${place} :${target.port} → this machine :${target.local}`
       : "";
     hint.hidden = !target.local;
     hint.classList.toggle("via", !!target.local);

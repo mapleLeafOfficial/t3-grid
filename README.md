@@ -12,10 +12,26 @@ Press **D** to [draw on the canvas](#draw-directly-on-the-canvas). Sketch a plan
 
 ## Install
 
-You need macOS, Git, and a signed **T3 Code (Beta)** app with **View → Use Custom Frontend…**. Fleet was tested with T3 Code 0.1.17. Connected machines can run any OS. No separate Node, Bun, server or MCP setup is needed.
+You need Git and a signed **T3 Code (Beta)** app with **View → Use Custom Frontend…**. Fleet was tested with T3 Code 0.1.17 on macOS and 0.1.16 on Windows. The installer builds from T3 Code's own app resources, so no separate Node, Bun, server or MCP setup is needed. Connected machines can run any OS.
+
+### Windows
+
+Open PowerShell and run:
+
+```powershell
+irm https://raw.githubusercontent.com/mapleLeafOfficial/t3-grid/main/install.ps1 | iex
+```
+
+The installer verifies T3 Code's Windows signature, downloads the Fleet source to `$HOME\.t3\frontend-src\fleet`, runs the checks with T3 Code's bundled Electron runtime, and builds to `$HOME\.t3\frontends\t3-fleet`. If T3 Code is installed somewhere else, set `$env:T3_APP` to the full path of `T3 Code (Beta).exe` first. To use a different source folder or release, set `$env:FLEET_DIR` or `$env:FLEET_VERSION` before running the command.
+
+Save any drafts, then choose **View → Use Custom Frontend…** in T3 Code. Press **Ctrl+Shift+G**, select `$HOME\.t3\frontends\t3-fleet`, review the source, and choose **Trust and Use**. To rebuild after a T3 Code update, run `& "$HOME\.t3\frontend-src\fleet\rebuild.ps1"`. Windows does not install the background updater; run the installer again to update Fleet.
+
+To uninstall, first choose **View → Restore Bundled Frontend**, then run `& "$HOME\.t3\frontend-src\fleet\install.ps1" -Uninstall`.
+
+### macOS
 
 ```sh
-curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/mapleLeafOfficial/t3-grid/releases/latest/download/install.sh | sh
 ```
 
 Save any drafts, then in T3 Code choose **View → Use Custom Frontend…**. Press **⌘⇧G**, enter `~/.t3/frontends/t3-fleet`, and choose **Trust and Use**. Custom frontends get T3 Code's desktop permissions, so only trust code you have reviewed.
@@ -38,7 +54,7 @@ The installer keeps the source at `~/.t3/frontend-src/fleet` and installs an upd
 
 ## Draw directly on the canvas
 
-Press **D** or click **Draw**. Sketch over live threads, label a workflow or drop screenshots onto the canvas. Choose **Done** to work with the cards again. Drawings stay visible and move with the canvas. They autosave locally on this Mac.
+Press **D** or click **Draw**. Sketch over live threads, label a workflow or drop screenshots onto the canvas. Choose **Done** to work with the cards again. Drawings stay visible and move with the canvas. They autosave locally on this machine.
 
 - Click the color swatch at the left of the toolbar for colors, stroke widths, fills and other styles. Select objects to see their editing and layer controls there. Press **Esc** to close the palette.
 - Use **P** for free draw, **R** for rectangles, **O** for ellipses, **D** for diamonds, **L** for lines, **A** for arrows, **T** for text and **E** to erase. Hold **Shift** to constrain shapes and angles. **Q** toggles **Lock tool**. The number keys **1–9, 0** select tools in toolbar order.
@@ -63,14 +79,14 @@ Each ring at the top right is one provider account. Fleet shows the limits T3 re
 
 ## Update or uninstall
 
-When a newer release is out, Fleet shows **Update to …** next to its name. Click it to run the install command on this Mac; T3 Code then reloads Fleet. Fleet checks GitHub's release list at most every six hours, when you open it. You can also run the install command again yourself. Either way, it preserves your canvas and refuses to overwrite local source changes. If you still see the old interface, press **⌘⇧R** in T3 Code.
+When a newer release is out, Fleet shows **Update to …** next to its name. Click it to run the install command on this machine; T3 Code then reloads Fleet. Fleet checks GitHub's release list at most every six hours, when you open it. You can also run the install command again yourself. Either way, it preserves your canvas and refuses to overwrite local source changes. If you still see the old interface, press **⌘⇧R** in T3 Code on macOS or **Ctrl+Shift+R** on Windows.
 
 To uninstall, first choose **View → Restore Bundled Frontend**, then run:
 
 ```sh
-curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh -s -- --uninstall
+curl -fsSL https://github.com/mapleLeafOfficial/t3-grid/releases/latest/download/install.sh | sh -s -- --uninstall
 ```
 
-This removes the built frontend and updater, but leaves the source checkout and canvas data. Canvas data is local to this Mac and can be lost if app storage is cleared. T3 Code updates can break custom frontends; restore the bundled frontend if Fleet stops working.
+This removes the built frontend and updater, but leaves the source checkout and canvas data. Canvas data is stored in T3 Code's local storage and can be lost if app storage is cleared. T3 Code updates can break custom frontends; restore the bundled frontend if Fleet stops working.
 
 [MIT license](LICENSE) applies to Fleet's customizations; T3 Code has its own terms.

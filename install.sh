@@ -14,7 +14,7 @@
 set -eu
 
 version=${FLEET_VERSION:-v1.5.0}
-repo=${FLEET_REPO:-https://github.com/Lxvi101/t3-grid.git}
+repo=${FLEET_REPO:-https://github.com/mapleLeafOfficial/t3-grid.git}
 dir=${FLEET_DIR:-"$HOME/.t3/frontend-src/fleet"}
 app=${T3_APP:-"/Applications/T3 Code (Beta).app"}
 target="$HOME/.t3/frontends/t3-fleet"
@@ -44,7 +44,7 @@ for arg in "$@"; do
     --uninstall) action=uninstall ;;
     -h | --help)
       say "Fleet Canvas installer $version for T3 Code on macOS."
-      say "Install:   curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh"
+      say "Install:   curl -fsSL https://github.com/mapleLeafOfficial/t3-grid/releases/latest/download/install.sh | sh"
       say "Options:   --no-updater, --uninstall (pass after 'sh -s --' when piping)"
       say "Settings:  FLEET_VERSION, T3_APP, FLEET_DIR"
       say "The old standalone dashboard lives on https://github.com/Lxvi101/t3-grid/tree/legacy"
@@ -147,4 +147,4 @@ else
 fi
 say ""
 say "Update: run the same command again."
-say "Remove: curl -fsSL https://github.com/Lxvi101/t3-grid/releases/latest/download/install.sh | sh -s -- --uninstall"
+say "Remove: curl -fsSL https://github.com/mapleLeafOfficial/t3-grid/releases/latest/download/install.sh | sh -s -- --uninstall"
